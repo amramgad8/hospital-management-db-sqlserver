@@ -1,123 +1,89 @@
+<div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/header-dark.svg">
+  <img src=".github/readme/header-light.svg" width="100%" alt="Project header">
+</picture>
 
-# 🏥 Hospital Management Database System
+<sub><a href="#overview">Overview</a> · <a href="#data-model">Data model</a> · <a href="#stored-procedures">Procedures</a> · <a href="#triggers">Triggers</a> · <a href="#project-structure">Structure</a> · <a href="#how-to-test">How to test</a></sub>
 
-A full-featured SQL Server-based database system designed to simulate a real-world hospital environment. This project demonstrates entity relationships, business logic automation using stored procedures and triggers, and showcases complex query handling.
+</div>
 
----
+## Overview
 
-## 📁 Project Structure
+A SQL Server database that simulates a real hospital environment. It covers the relational design (patients, doctors, appointments, admissions, billing and more), business logic automated with stored procedures, and triggers that keep rooms, bills and appointments consistent.
+
+## Data model
+
+<img src="ERD_Hospital.png" width="100%" alt="Hospital database ERD">
+
+13 core tables:
+
+| Area | Tables |
+| --- | --- |
+| People and departments | `Patients`, `Doctors`, `Staff`, `Departments` |
+| Visits | `Appointments`, `Admissions`, `Rooms` |
+| Billing | `Bills`, `Insurance` |
+| Clinical | `Medications`, `Prescriptions`, `PrescriptionDetails`, `Tests` |
+
+Full documentation with the ERD and query results: [Hospital_DB_Documentation_Complete.pdf](Hospital_DB_Documentation_Complete.pdf).
+
+## Stored procedures
+
+| Procedure | Purpose |
+| --- | --- |
+| `AddAppointment` | Inserts an appointment after validation |
+| `GetPatientBills` | Returns all bills for a given patient |
+| `GetAvailableRoomsByType` | Lists available rooms by room type |
+
+## Triggers
+
+| Trigger | Function |
+| --- | --- |
+| `trg_FreeRoomOnDischarge` | Frees the room automatically after a discharge |
+| `trg_OccupyRoomOnAdmission` | Marks the room as occupied after an admission |
+| `trg_PreventDeleteDoctorWithAppointments` | Blocks deleting a doctor who has appointments |
+| `trg_GenerateBillOnDischarge` | Generates a bill based on the length of stay |
+
+## Project structure
 
 ```
-HospitalDB/
-│
-├── 📄 Hospital_DB_Documentation.docx      # Full documentation including ERD and query results
-├── 📄 Hospital_DB_Documentation_Complete  # Enriched documentation with screenshots
-├── 📂 SQL Scripts/
-│   ├── 01_create_core_tables.sql
-│   ├── 02_prescriptions_and_medications.sql
-│   ├── 03_admissions_and_rooms.sql
-│   ├── 04_bills.sql
-│   ├── 05_tests.sql
-│   ├── 06_insurance.sql
-│   ├── 07_staff.sql
-│   ├── 08_insert_sample_data.sql
-│   ├── 09_proc_add_appointment.sql
-│   ├── 10_proc_get_patient_bills.sql
-│   ├── 11_proc_discharge_patient.sql
-│   ├── 12_proc_get_available_rooms.sql
-│   ├── 13_trigger_free_room_on_discharge.sql
-│   ├── 14_trigger_occupy_room_on_admission.sql
-│   ├── 15_trigger_prevent_delete_doctor.sql
-│   ├── 16_trigger_generate_bill_on_discharge.sql
+.
+├── 0_Create_Database/        # CREATE DATABASE
+├── 1_Careate_Tabels/         # Table scripts 01–07
+├── 2_insert_sample_data/     # Sample data (08)
+├── 3_Procedures/             # Stored procedures (09, 10, 12)
+├── 4_Triggers/               # Triggers (13–16)
+├── ERD_Hospital.png
+└── Hospital_DB_Documentation_Complete.pdf
 ```
 
----
+Run the scripts in numeric order.
 
-## 🧱 Features Implemented
-
-- 📌 Relational Schema Design with 13 core tables
-- 🧠 Stored Procedures for operational logic
-- ⚙️ Triggers for automation on data events
-- 📝 Pre-inserted sample data to simulate real hospital operations
-- 📸 Visuals including ER diagrams and query outputs
-
----
-
-## 🗂️ Tables Overview
-
-- `Patients`, `Doctors`, `Appointments`, `Departments`
-- `Rooms`, `Admissions`, `Bills`, `Insurance`, `Staff`
-- `Medications`, `Prescriptions`, `PrescriptionDetails`, `Tests`
-
----
-
-## ⚙️ Stored Procedures
-
-| Procedure Name               | Purpose |
-|-----------------------------|---------|
-| `AddAppointment`            | Insert appointment after validation |
-| `GetPatientBills`           | Display all bills for a given patient |
-| `DischargePatientAndFreeRoom` | Discharge patient and mark room available |
-| `GetAvailableRoomsByType`   | List available rooms based on type |
-
----
-
-## ⚡ Triggers
-
-| Trigger Name                        | Function |
-|------------------------------------|----------|
-| `trg_FreeRoomOnDischarge`          | Free room automatically after discharge |
-| `trg_OccupyRoomOnAdmission`        | Mark room as occupied after admission |
-| `trg_PreventDeleteDoctorWithAppointments` | Block deleting doctors with appointments |
-| `trg_GenerateBillOnDischarge`      | Auto-generate bill based on stay |
-
----
-
-## 📊 Sample SQL Queries
+## Sample queries
 
 ```sql
--- List all available rooms
+-- Available rooms
 SELECT * FROM Rooms WHERE availability = 1;
 
--- Count appointments per doctor
+-- Appointments per doctor
 SELECT d.name AS DoctorName, COUNT(a.appointment_id) AS TotalAppointments
 FROM Doctors d
 LEFT JOIN Appointments a ON d.doctor_id = a.doctor_id
 GROUP BY d.name;
 
--- View all unpaid bills
+-- Unpaid bills
 SELECT * FROM Bills WHERE status = 'Unpaid';
 ```
 
----
+## How to test
 
-## 🧪 How to Test
+1. Create the database and tables by running the scripts in order.
+2. Run `08_insert_sample_data.sql` to load the sample data.
+3. Call the stored procedures, for example `AddAppointment` and `GetAvailableRoomsByType`.
+4. Insert, update or delete admissions and doctors to see the triggers fire.
+5. Query the tables and confirm the expected behavior.
 
-1. Restore or create the database using the provided scripts in order.
-2. Run `08_insert_sample_data.sql` to seed the database.
-3. Use procedures such as `AddAppointment`, `DischargePatientAndFreeRoom` to simulate operations.
-4. Try update/delete operations to trigger triggers.
-5. Query and validate expected behavior.
+## Author
 
----
-
-## 📷 Visuals
-
-All visuals (ERD, Query Results, Triggers) are included in the `Hospital_DB_Documentation_Complete.docx` file.
-
----
-
-## 🙌 Author
-**Prepared by:** Amr Amgad Adel  
-**Date:** April 19, 2025
-
----
-
-## 📬 License
-This project is shared for educational use. Feel free to fork, contribute, or expand upon it.
-
----
-
-> For any suggestions or collaboration, open an issue or submit a pull request.
-
+**Amr Amgad Adel**, April 2025. Shared for educational use; feel free to fork or extend it.
