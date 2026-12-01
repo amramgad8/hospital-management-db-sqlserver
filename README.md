@@ -86,4 +86,4 @@ SELECT * FROM Bills WHERE status = 'Unpaid';
 
 ## Author
 
-**Amr Amgad Adel**, April 2025. Shared for educational use; feel free to fork or extend it.
+**Amr Amgad Mashaly**, April 2025. Shared for educational use; feel free to fork or extend it.
